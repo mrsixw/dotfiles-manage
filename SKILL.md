@@ -113,6 +113,8 @@ harness-specific.
   push to `main`. Everything else that needs confirmation (git config,
   `~/.gitconfig*` edits that change git behaviour, history rewrites, other
   dotfile edits) follows `references/git.md` and `references/guardrails.md`.
+- Confirm before deleting a tracked file (`myconfig rm`, or removing it from
+  `$HOME`). Name the file and the reason, and wait for an explicit yes.
 - Run one command per call for routine checks so auto-approval patterns match.
 
 ## Guardrails
