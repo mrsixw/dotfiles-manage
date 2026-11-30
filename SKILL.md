@@ -6,9 +6,8 @@ description: Manage dotfiles in $HOME tracked by the bare repo at ~/.cfg (the my
 # Dotfiles Manage
 
 Manage dotfiles tracked via the bare-repo pattern using the `myconfig` alias.
-Follow `agent-policy` for commit, push, and safety rules
-(`references/git.md`, `references/guardrails.md`); this skill only adds what is
-specific to the `$HOME` bare repo.
+Follow the user's standing git, push and command-safety rules; this skill only
+adds what is specific to the `$HOME` bare repo.
 
 ## Setup
 
@@ -41,8 +40,10 @@ myconfig() { /usr/bin/git --git-dir="$HOME/.cfg/" --work-tree="$HOME" "$@"; }
 myconfig status
 myconfig diff -- <path>
 myconfig add -- <path>...
+myconfig remote get-url --push --all origin   # must print exactly the expected repo
+myconfig branch --show-current                # must print main
 myconfig commit -m "message"
-myconfig push
+myconfig push origin refs/heads/main:refs/heads/main
 ```
 
 ## Tracked Files
@@ -92,16 +93,28 @@ harness-specific.
 
 - `main` is the expected branch for `~/.cfg`: commit dotfiles directly on it
   and push there. Do not create feature branches or open pull requests for
-  dotfile changes unless the user asks for one. `git-commit`'s stop on
+  dotfile changes unless the user asks for one. A commit procedure's stop on
   `main` applies to normal repositories, not to this one.
+- Check the target repository before every commit and push. Run
+  `myconfig remote get-url --push --all origin`: it must print exactly one URL,
+  and that URL must name the same host, owner and repository as the dotfiles
+  remote the user's standing instructions name for this machine (ignore only
+  the HTTPS/SSH form and a trailing `.git`). If the lookup fails, prints more
+  than one URL, names a different repository, or no expected remote is named,
+  stop and ask; never commit to or push a repository you have not matched.
+- Push only with an explicit remote and refspec,
+  `myconfig push origin refs/heads/main:refs/heads/main`, so git's
+  `pushRemote`, `pushDefault` or `remote.origin.push` settings cannot send it
+  to another repository or branch.
 - Check the branch before every commit (`myconfig branch --show-current`). If
   it is not `main`, for example one left over from an earlier session, stop
   and ask before committing. Don't commit to it and push.
-- Build the message and trailer with `git-commit` → step 6 ("Build Commit
-  Message"), following this repository's existing message conventions. Use
-  its existing commit identity; if none is configured, use a one-off
-  `myconfig -c user.name=… -c user.email=… commit …`; never write git config
-  to fix it.
+- Take only the message and trailer rules from the user's commit procedure
+  where one is installed, following this repository's existing message
+  conventions; the target, branch, identity and staging rules here still
+  apply. Use the repository's existing commit identity; if none is
+  configured, use a one-off `myconfig -c user.name=… -c user.email=… commit …`;
+  never write git config to fix it.
 - The bare repo usually has unrelated, pre-existing modifications. Stage
   **explicit paths only** (`myconfig add -- <path>`). Never use `add -A`,
   `add .`, `add -u`, or `commit -a`, and never stage a file you did not change
@@ -109,10 +122,10 @@ harness-specific.
   your changes. If unrelated changes are already staged, leave them in place
   and ask.
 - Push to `main` only when the user asks for the push; that request is the
-  confirmation `agent-policy` → `references/git.md` requires for a direct
-  push to `main`. Everything else that needs confirmation (git config,
-  `~/.gitconfig*` edits that change git behaviour, history rewrites, other
-  dotfile edits) follows `references/git.md` and `references/guardrails.md`.
+  confirmation the user's standing rules require for a direct push to `main`.
+  Everything else that needs confirmation (git config, `~/.gitconfig*` edits
+  that change git behaviour, history rewrites, other dotfile edits) follows
+  those standing rules.
 - Confirm before deleting a tracked file (`myconfig rm`, or removing it from
   `$HOME`). Name the file and the reason, and wait for an explicit yes.
 - Run one command per call for routine checks so auto-approval patterns match.
