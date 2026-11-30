@@ -6,8 +6,8 @@ description: Manage dotfiles in $HOME tracked by the bare repo at ~/.cfg (the my
 # Dotfiles Manage
 
 Manage dotfiles tracked via the bare-repo pattern using the `myconfig` alias.
-Follow the user's standing git, push and command-safety rules; this skill only
-adds what is specific to the `$HOME` bare repo.
+The rules below stand on their own. Where the user's standing git, push and
+command-safety rules are stricter, follow those as well.
 
 ## Setup
 
@@ -40,10 +40,16 @@ myconfig() { /usr/bin/git --git-dir="$HOME/.cfg/" --work-tree="$HOME" "$@"; }
 myconfig status
 myconfig diff -- <path>
 myconfig add -- <path>...
-myconfig remote get-url --push --all origin   # must print exactly the expected repo
-myconfig branch --show-current                # must print main
+# commit, when the user asks for one
+myconfig remote get-url --push --all origin   # exactly one URL, the expected repo
+myconfig branch --show-current                # main
+myconfig diff --cached                        # only this task's changes
 myconfig commit -m "message"
-myconfig push origin refs/heads/main:refs/heads/main
+
+# push, only when the user asks for it
+myconfig remote get-url --push --all origin   # check again
+myconfig branch --show-current                # main
+myconfig push --no-follow-tags origin refs/heads/main:refs/heads/main
 ```
 
 ## Tracked Files
@@ -97,35 +103,46 @@ harness-specific.
   `main` applies to normal repositories, not to this one.
 - Check the target repository before every commit and push. Run
   `myconfig remote get-url --push --all origin`: it must print exactly one URL,
-  and that URL must name the same host, owner and repository as the dotfiles
-  remote the user's standing instructions name for this machine (ignore only
-  the HTTPS/SSH form and a trailing `.git`). If the lookup fails, prints more
-  than one URL, names a different repository, or no expected remote is named,
-  stop and ask; never commit to or push a repository you have not matched.
+  and that URL must name the same host, owner and repository as the expected
+  dotfiles remote (ignore only the HTTPS/SSH form and a trailing `.git`). The
+  expected remote is the one the user's standing instructions name for this
+  machine, or the one the user confirms in the current task. If the lookup
+  fails, prints more than one URL, or names a different repository, or no
+  expected remote is known, show the push URL and ask; never commit to or push
+  a repository you have not matched.
 - Push only with an explicit remote and refspec,
-  `myconfig push origin refs/heads/main:refs/heads/main`, so git's
-  `pushRemote`, `pushDefault` or `remote.origin.push` settings cannot send it
-  to another repository or branch.
+  `myconfig push --no-follow-tags origin refs/heads/main:refs/heads/main`, so
+  git's `pushRemote`, `pushDefault`, `remote.origin.push` or `push.followTags`
+  settings cannot send it to another repository or branch or publish tags.
 - Check the branch before every commit (`myconfig branch --show-current`). If
   it is not `main`, for example one left over from an earlier session, stop
   and ask before committing. Don't commit to it and push.
-- Take only the message and trailer rules from the user's commit procedure
-  where one is installed, following this repository's existing message
-  conventions; the target, branch, identity and staging rules here still
-  apply. Use the repository's existing commit identity; if none is
+- Follow this repository's existing message conventions, and add the
+  harness's co-author trailer when the user's rules ask for one. Where the user
+  has a commit procedure installed, take only its message and trailer rules;
+  the target, branch, identity and staging rules here still apply. Use the repository's existing commit identity; if none is
   configured, use a one-off `myconfig -c user.name=… -c user.email=… commit …`;
   never write git config to fix it.
 - The bare repo usually has unrelated, pre-existing modifications. Stage
   **explicit paths only** (`myconfig add -- <path>`). Never use `add -A`,
   `add .`, `add -u`, or `commit -a`, and never stage a file you did not change
-  in this task. Check `myconfig diff --cached --stat` before committing: it must hold only
-  your changes. If unrelated changes are already staged, leave them in place
-  and ask.
+  in this task. Before staging a file, check `myconfig diff -- <path>`: if it
+  holds changes you did not make, stop and ask rather than staging it. Before
+  committing, read the full staged patch (`myconfig diff --cached`): it must
+  hold only your changes. If unrelated changes are already staged, leave them
+  in place and ask.
+- Without extra confirmation: non-destructive edits to paths the user has
+  marked as trusted, staging your own changes, and committing when the user
+  asks for a commit.
 - Push to `main` only when the user asks for the push; that request is the
-  confirmation the user's standing rules require for a direct push to `main`.
-  Everything else that needs confirmation (git config, `~/.gitconfig*` edits
-  that change git behaviour, history rewrites, other dotfile edits) follows
-  those standing rules.
+  confirmation for a direct push to `main`.
+- Always confirm first, naming what will change:
+  - any git config change, in any scope, including `~/.gitconfig*` edits that
+    change git behaviour;
+  - force pushes, history rewrites, `reset --hard`, `clean`, and deleting
+    branches;
+  - edits to other dotfiles (`~/.zshrc`, `~/.ssh/config`, …): summarise the
+    change first.
 - Confirm before deleting a tracked file (`myconfig rm`, or removing it from
   `$HOME`). Name the file and the reason, and wait for an explicit yes.
 - Run one command per call for routine checks so auto-approval patterns match.
