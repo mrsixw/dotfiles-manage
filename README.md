@@ -13,7 +13,8 @@ This repository contains the `dotfiles-manage` agent skill. The canonical agent 
 
 ## Dependencies
 
-- MCP dependencies: None detected.
+- `agent-policy` skill: git, push and command-safety rules.
+- `git-commit` skill: commit message and trailer rules (step 6).
 
 ## Usage
 
