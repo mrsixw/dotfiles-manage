@@ -38,7 +38,8 @@ myconfig() { /usr/bin/git --git-dir="$HOME/.cfg/" --work-tree="$HOME" "$@"; }
 
 ```bash
 myconfig status
-myconfig diff -- <path>
+myconfig diff -- <path>                       # only your changes, unstaged
+myconfig diff --cached -- <path>              # nothing you did not stage
 myconfig add -- <path>...
 # commit, when the user asks for one
 myconfig remote get-url --push --all origin   # exactly one URL, the expected repo
@@ -126,8 +127,9 @@ harness-specific.
 - The bare repo usually has unrelated, pre-existing modifications. Stage
   **explicit paths only** (`myconfig add -- <path>`). Never use `add -A`,
   `add .`, `add -u`, or `commit -a`, and never stage a file you did not change
-  in this task. Before staging a file, check `myconfig diff -- <path>`: if it
-  holds changes you did not make, stop and ask rather than staging it. Before
+  in this task. Before staging a file, check both `myconfig diff -- <path>`
+  and `myconfig diff --cached -- <path>`: if either holds changes you did not
+  make, stop and ask rather than staging it. Before
   committing, read the full staged patch (`myconfig diff --cached`): it must
   hold only your changes. If unrelated changes are already staged, leave them
   in place and ask.
