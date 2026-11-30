@@ -6,8 +6,9 @@ description: Manage dotfiles in $HOME tracked by the bare repo at ~/.cfg (the my
 # Dotfiles Manage
 
 Manage dotfiles tracked via the bare-repo pattern using the `myconfig` alias.
-Follow the user's standing instructions for commit, push, and safety rules;
-this skill only adds what is specific to the `$HOME` bare repo.
+Follow `agent-policy` for commit, push, and safety rules
+(`references/git.md`, `references/guardrails.md`); this skill only adds what is
+specific to the `$HOME` bare repo.
 
 ## Setup
 
@@ -89,37 +90,30 @@ harness-specific.
 
 ## Committing
 
-- Commit dotfiles directly on the default branch (usually `main`) and push
-  there. Do not create feature branches or open pull requests for dotfile
-  changes unless the user asks for one.
+- `main` is the expected branch for `~/.cfg`: commit dotfiles directly on it
+  and push there. Do not create feature branches or open pull requests for
+  dotfile changes unless the user asks for one. `git-commit`'s stop on
+  `main` applies to normal repositories, not to this one.
 - Check the branch before every commit (`myconfig branch --show-current`). If
-  it is not the default branch, for example one left over from an earlier
-  session, stop and ask before committing. Don't commit to it and push.
-- Use the repository's existing commit identity and message conventions. If
-  no identity is configured, use a one-off `git -c user.name=… -c
-  user.email=…`; never write git config to fix it.
+  it is not `main`, for example one left over from an earlier session, stop
+  and ask before committing. Don't commit to it and push.
+- Build the message and trailer with `git-commit` → step 6 ("Build Commit
+  Message"), following this repository's existing message conventions. Use
+  its existing commit identity; if none is configured, use a one-off
+  `myconfig -c user.name=… -c user.email=… commit …`; never write git config
+  to fix it.
 - The bare repo usually has unrelated, pre-existing modifications. Stage
   **explicit paths only** (`myconfig add -- <path>`). Never use `add -A`,
   `add .`, `add -u`, or `commit -a`, and never stage a file you did not change
-  in this task. Check `myconfig diff --cached --stat` before committing.
-
-## Autonomy
-
-- Non-destructive edits to paths the user has marked as trusted, staging your
-  own changes, and committing when asked need no extra confirmation.
-- Pushing the current branch normally, when the user asks, needs no extra
-  confirmation after the commit succeeds.
-
-Always confirm first:
-
-- Any git config change, in any scope, including `~/.gitconfig*` edits that
-  change git behaviour.
-- Force pushes, history rewrites, `reset --hard`, `clean`, and deleting
-  tracked files or branches.
-- Edits to other dotfiles (`~/.zshrc`, `~/.ssh/config`, …): summarise the
-  change and confirm.
-
-Run one command per call for routine checks so auto-approval patterns match.
+  in this task. Check `myconfig diff --cached --stat` before committing: it must hold only
+  your changes. If unrelated changes are already staged, leave them in place
+  and ask.
+- Push to `main` only when the user asks for the push; that request is the
+  confirmation `agent-policy` → `references/git.md` requires for a direct
+  push to `main`. Everything else that needs confirmation (git config,
+  `~/.gitconfig*` edits that change git behaviour, history rewrites, other
+  dotfile edits) follows `references/git.md` and `references/guardrails.md`.
+- Run one command per call for routine checks so auto-approval patterns match.
 
 ## Guardrails
 
