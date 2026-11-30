@@ -13,8 +13,12 @@ This repository contains the `dotfiles-manage` agent skill. The canonical agent 
 
 ## Dependencies
 
-- `agent-policy` skill: git, push and command-safety rules.
-- `git-commit` skill: commit message and trailer rules (step 6).
+- None required. The skill carries its own confirmation and safety rules; the
+  user's standing rules and commit procedure, where installed, can add to
+  them.
+- The expected `~/.cfg` push remote comes from the user's standing
+  instructions or the user's confirmation in the current task. Without either,
+  the target check stops to ask.
 
 ## Usage
 
